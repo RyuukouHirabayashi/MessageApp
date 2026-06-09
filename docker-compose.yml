@@ -11,13 +11,19 @@ services:
       - .:/usr/src/app
       - app:/usr/src/app/node_modules
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     command: npm start
 
   postgres:
     image: postgres:17
     container_name: messageapp_db
     restart: always
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "messageapp" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     environment:
       TZ: "Asia/Tokyo"
       POSTGRES_USER: messageapp
@@ -33,7 +39,7 @@ services:
     container_name: pgadmin
     restart: always
     environment:
-      PGADMIN_DEFAULT_EMAIL: ここは各自のメールアドレス
+      PGADMIN_DEFAULT_EMAIL: ne231195@senshu-u.jp
       PGADMIN_DEFAULT_PASSWORD: nn123mm
     ports:
       - 8081:80
